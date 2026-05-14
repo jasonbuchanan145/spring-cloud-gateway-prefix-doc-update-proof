@@ -1,0 +1,13 @@
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+          - id: server_webflux_route
+            uri: https://example.org
+            predicates:
+            - name: Cookie
+              args:
+                name: mycookie
+                regexp: mycookievalue

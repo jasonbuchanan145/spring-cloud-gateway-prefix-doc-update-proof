@@ -1,0 +1,10 @@
+target/
+.mvn/
+mvnw
+mvnw.cmd
+*.log
+*.zip
+apache-maven-*/
+spring-cloud-gateway-*/
+.idea/
+.vscode/

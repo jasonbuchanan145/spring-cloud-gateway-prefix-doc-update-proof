@@ -1,0 +1,7 @@
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          default-filters:
+          - AddResponseHeader=X-Response-Default-Red, Default-Blue
