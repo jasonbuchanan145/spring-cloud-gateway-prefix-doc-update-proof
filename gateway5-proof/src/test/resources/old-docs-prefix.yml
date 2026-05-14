@@ -3,9 +3,8 @@ spring:
     gateway:
       routes:
       - id: old_docs_route
-        uri: https://example.org
+        uri: forward:/downstream
         predicates:
-        - name: Cookie
+        - name: Path
           args:
-            name: mycookie
-            regexp: mycookievalue
+            pattern: /gateway-proof

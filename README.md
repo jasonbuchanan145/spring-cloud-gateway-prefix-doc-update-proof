@@ -30,9 +30,38 @@ spring:
 - Gateway 4.3.4 still binds the old documentation prefix through a temporary migration mapping and logs a warning that the replacement is `spring.cloud.gateway.server.webflux.routes`.
 - Gateway 4.3.4 binds the `server.webflux` prefix directly.
 - Gateway 5.0.1 starts with the old documentation prefix, but the route is not created; `GatewayProperties.routes` is empty.
-- Gateway 5.0.1 binds the `server.webflux` prefix directly.
+- Gateway 5.0.1 starts with the old documentation prefix, but `GET /gateway-proof` returns `404 Not Found`.
+- Gateway 5.0.1 binds the `server.webflux` prefix directly, and `GET /gateway-proof` returns `200 OK` with body `routed`.
 - Gateway 5.0.1 also starts with the old `spring.cloud.gateway.default-filters` prefix, but no default filters are created; `GatewayProperties.defaultFilters` is empty.
 - Gateway 5.0.1 binds `spring.cloud.gateway.server.webflux.default-filters` directly.
+
+## Gateway 4 Warning Example
+
+Gateway 4.3.4 logs a migration warning when the old route prefix is used:
+
+```text
+Property source 'Config resource 'class path resource [old-docs-prefix.yml]' via location 'optional:classpath:/'':
+    Key: spring.cloud.gateway.routes[0].id
+        Line: 5
+        Replacement: spring.cloud.gateway.server.webflux.routes[0].id
+    Key: spring.cloud.gateway.routes[0].uri
+        Line: 6
+        Replacement: spring.cloud.gateway.server.webflux.routes[0].uri
+    Key: spring.cloud.gateway.routes[0].predicates[0].name
+        Line: 8
+        Replacement: spring.cloud.gateway.server.webflux.routes[0].predicates[0].name
+    Key: spring.cloud.gateway.routes[0].predicates[0].args.name
+        Line: 10
+        Replacement: spring.cloud.gateway.server.webflux.routes[0].predicates[0].args.name
+    Key: spring.cloud.gateway.routes[0].predicates[0].args.regexp
+        Line: 11
+        Replacement: spring.cloud.gateway.server.webflux.routes[0].predicates[0].args.regexp
+
+Each configuration key has been temporarily mapped to its replacement for your convenience.
+To silence this warning, please update your configuration to use the new keys.
+```
+
+Gateway 5.0.1 no longer has this migration mapping. The old-prefix test starts the app, but `GET /gateway-proof` is not routed and returns `404 Not Found`. The corrected `server.webflux` test routes the same request to an in-process `forward:/downstream` endpoint and returns `200 OK` with body `routed`.
 
 ## Run Locally
 
@@ -50,6 +79,12 @@ To see the Gateway 5 behavior where the application starts but the old route is 
 
 ```bash
 mvn -pl gateway5-proof -Dtest=GatewayRoutePrefixTests#oldDocumentationPrefixStartsButDoesNotCreateAnyRoutes test
+```
+
+To see the Gateway 5 request-level failure for the old prefix:
+
+```bash
+mvn -pl gateway5-proof -Dtest=GatewayRoutePrefixTests#oldDocumentationPrefixStartsButRequestsAreNotRouted test
 ```
 
 ## Why This Matters
